@@ -72,6 +72,8 @@ async function copy(id){
 }
 read();sync()
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null){backup=null;read();sync()}})
+const isFilm=q=>/간판|스카시|썬팅|선팅|입체글자|시공영상|설치영상|셀프사인|셀프싸인|selfsign|instruction\.php/i.test(q.replace(/\s/g,''))
+const filmLink=()=>makeLink('간판 시공영상 6편 · 장면 비교 →','/instruction.php')
 let cat='전체',mode='grid',pool={},page=1,expanded=false
 if(cards){
  const nodes=[...cards.children,...$('#functions').content.children]
@@ -100,8 +102,9 @@ function display(){
  for(let a of all('[data-mode]'))a.setAttribute('aria-pressed',a.dataset.mode===mode)
  let box=$('#feedback');box.replaceChildren()
  if(q||cat!=='전체'){
+ if(isFilm(q))box.append(filmLink())
  if(q)box.append(button('검색어 수정',()=>{input.focus();input.select();$('#finder').scrollIntoView({block:'center'})}))
- box.append(make('span',!ids.length?'일치하는 주소가 없습니다. 다른 표현으로 찾아보세요.':q?'“'+q+'”'+(ids.length>1?' · 목적에 맞는 화면을 고르세요.':''):'분야 필터 적용 중'))
+ box.append(make('span',!ids.length&&isFilm(q)?'영상 자료를 확인하세요.':!ids.length?'일치하는 주소가 없습니다. 다른 표현으로 찾아보세요.':q?'“'+q+'”'+(ids.length>1?' · 목적에 맞는 화면을 고르세요.':''):'분야 필터 적용 중'))
  if(cat!=='전체')box.append(button('분야 해제',()=>filter('전체')))
  box.append(button('초기화',()=>search('')))
  if(/배송|우편물|택배|운송장/.test(q))box.append(makeLink('택배사별 조회·반품 →','/#parcel'))
@@ -109,7 +112,7 @@ function display(){
  if(/실거래가|관리비/.test(q))box.append(makeLink('거래가와 관리비 비교 →','/#home-cost'))
  if(/상표|간판|상호/.test(q))box.append(makeLink('상호·시안 준비 →','/#shop-name'))
  if(/여권/.test(q))box.append(makeLink('사진과 발급 비용 확인 →','/#passport'))
- if(!ids.length)for(const suggestion of ['등본','국내 등기','기차 예매'])box.append(button(suggestion,()=>search(suggestion)))
+ if(!ids.length&&!isFilm(q))for(const suggestion of ['등본','국내 등기','기차 예매'])box.append(button(suggestion,()=>search(suggestion)))
  }
  sync();return ids
 }
@@ -144,11 +147,12 @@ if(input){
  input.oninput=()=>{
  page=1;const ids=cards?display():rank(items,input.value)
  hints.replaceChildren()
+ if(isFilm(input.value))hints.append(filmLink())
  for(const id of ids.slice(0,5)){
   let it=items[id],e=button(it.name,()=>{search(it.name,false);if(cards)pool[id]?.querySelector('.target').focus()})
   e.append(make('small',new URL(it.url).hostname));hints.append(e)
  }
- hints.hidden=!input.value.trim()||!ids.length
+ hints.hidden=!input.value.trim()||!hints.childElementCount
  if(cards)store()
  }
  input.onkeydown=e=>{if(e.key==='ArrowDown'&&!hints.hidden){e.preventDefault();hints.firstElementChild?.focus()}}

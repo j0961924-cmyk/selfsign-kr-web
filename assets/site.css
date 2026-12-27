@@ -97,3 +97,11 @@ h2{font-size:1.23rem}.bar>a{font-size:.83rem}.shortcuts{gap:9px;margin-top:12px}
 #pager:not(:empty){gap:7px}
 #pager button{padding:8px 11px}
 }
+
+.recs .video-entry{color:#154da9;border:1px solid #bfd7fc;background:#f3f8ff;font-weight:670;box-shadow:none;gap:2px}
+.recs .video-entry svg{display:inline-block}
+#hints a{display:block;padding:12px 16px;font-weight:650;color:#1559c4}
+#hints a:hover{background:#f0f5fd}
+@media(max-width:620px){.recs{gap:5px}.recs a{font-size:.8rem;padding:5px 8px}.recs .video-entry svg{display:none}}
+
+@media(max-width:380px){.recs{gap:4px}.recs a{padding-inline:6px;font-size:.78rem}}
